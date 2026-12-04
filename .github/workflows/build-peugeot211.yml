@@ -1,0 +1,97 @@
+name: Build CarWithin Peugeot 211 IPA
+
+# This repo holds only the 211 patch (8 source files) + this workflow.
+# The full 1.0.10 source is cloned from upstream at build time, so no
+# binary assets ever need to be pushed through the API.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: patch-repo
+
+      - name: Clone upstream 1.0.10 and apply 211 patch
+        run: |
+          git clone --depth 1 --branch v1.0.10 https://github.com/xmz28/CarWithin.git source
+          cp patch-repo/App/YunmoProtocol.swift patch-repo/App/YunmoConnection.swift \
+             patch-repo/App/MotorcycleProfile.swift patch-repo/App/MotorcycleOutput.swift \
+             patch-repo/App/ReceiverConfiguration.swift patch-repo/App/NativeReceiver.swift \
+             patch-repo/App/ReceiverViewController.swift source/App/
+          cp patch-repo/Tools/MotorcycleProtocolSmoke.swift source/Tools/
+          cd source
+          git diff --stat || true
+          grep -c peugeot211 App/MotorcycleProfile.swift
+
+      - name: Select Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          sudo xcode-select -s /Applications/Xcode.app || true
+          xcodebuild -version
+          xcrun --find swift || true
+
+      - name: Motorcycle protocol smoke tests
+        run: |
+          cd source
+          bash Tools/test_motorcycle.sh
+
+      - name: Stage bundled identity from public 1.0.10 IPA
+        run: |
+          cd source
+          mkdir -p App/BundledIdentity /tmp/orig
+          curl -L -o /tmp/orig.zip https://github.com/xmz28/CarWithin/releases/download/v1.0.10/CarWithin-1.0.10-unsigned.ipa
+          unzip -o -q /tmp/orig.zip -d /tmp/orig
+          cp /tmp/orig/Payload/TDSCarKit.app/certificate.p7b /tmp/orig/Payload/TDSCarKit.app/leaf.cer /tmp/orig/Payload/TDSCarKit.app/private.x963 App/BundledIdentity/
+          ls -l App/BundledIdentity/
+
+      - name: Generate project and build unsigned IPA
+        env:
+          TDS_BUNDLE_IDENTIFIER: com.hanlinzhou.SameDeviceCarPlayPoC
+        run: |
+          cd source
+          python3 Tools/generate_project.py
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+            -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build/source
+
+      - name: Package IPA
+        run: |
+          cd source
+          APP=$(find build/source/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          echo "APP=$APP"
+          ls -lh "$APP"
+          /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist" || true
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -r -y CarWithin-1.0.10-peugeot211-unsigned.ipa Payload
+          ls -lh CarWithin-1.0.10-peugeot211-unsigned.ipa
+          shasum -a 256 CarWithin-1.0.10-peugeot211-unsigned.ipa
+
+      - name: Create prerelease and upload IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.10-peugeot211
+          name: CarWithin 1.0.10 Peugeot Pulsion 211 (experimental)
+          prerelease: true
+          files: source/CarWithin-1.0.10-peugeot211-unsigned.ipa
+          body: |
+            Experimental CarWithin 1.0.10 (build 22) + Peugeot Pulsion 211 profiles.
+            Adds "标致 Pulsion 211 (JPEG)" and "标致 Pulsion 211 (H.264 800x416)"
+            using the Yunmo transport (TCP 192.168.4.1:8200).
+            JPEG mode sends at the dashboard's raw 800x425 with no ACK gating;
+            H.264 mode encodes 800x416 at 25 FPS with VideoToolbox (not AVAssetWriter).
+            Dashboard Wi-Fi is locked to 2.4 GHz channel 6.
+            Base is upstream 1.0.10 (tag v1.0.10) with the 211 patch ported
+            from the 1.0.8 fork onto 1.0.10.
+            UNTESTED on a real Peugeot dashboard.
+            Unsigned IPA — sideload with your own signing, same Bundle ID as
+            the public 1.0.10 release, so it can overwrite-install it.
