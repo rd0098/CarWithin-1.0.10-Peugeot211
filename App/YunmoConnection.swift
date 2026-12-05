@@ -127,7 +127,7 @@ final class YunmoConnection: @unchecked Sendable {
             return (sock, UInt32(sent))
         }()
         try sock.write(YunmoProtocol.h264(frame, id: id, width: UInt16(clamping: width), height: UInt16(clamping: height), rotation: rotation))
-        if id == 0 { log("Yunmo 首帧 H.264 已写入 TCP（\(frame.count) 字节\(width > 0 ? "，\(width)×\(height)" : "")）") }
+        if id == 0 { log("Yunmo 首帧 H.264 已写入 TCP（\(frame.count) 字节\(width > 0 ? "，\(width)×\(height)" : "")，前16字节=\(frame.prefix(16).map { String(format: "%02x", $0) }.joined())）") }
     }
     func checkHealth() throws { condition.lock(); defer { condition.unlock() }; try checkLocked() }
     func waitWritable() throws {
