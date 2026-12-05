@@ -29,7 +29,7 @@ enum MotorcycleProfile: String, CaseIterable {
     var usesYunmoAckGate: Bool { self != .peugeot211 }
     var usesYunmoRawSize: Bool { false }
     var yunmoEncodeSize: (width: Int, height: Int)? {
-        self == .peugeot211JPEG ? (800, 416) : nil
+        (self == .peugeot211 || self == .peugeot211JPEG) ? (800, 480) : nil
     }
     var usesYunmoPort: Bool { transport == .yunmo }
     var defaultYunmoPort: UInt16 { 8200 }
@@ -39,7 +39,7 @@ enum MotorcycleProfile: String, CaseIterable {
             .benelliTRK: "贝纳利 TRK 502/702/702X", .vogeDS800X: "无极 DS800X", .zontes368E: "升仕 368E",
             .zontes368G: "升仕 368G", .zontes703RR: "升仕 703RR", .qjSRT550: "钱江 SRT550",
             .kove625X: "凯越 625X", .moriniXCape1200: "摩托莫里尼 X-Cape 1200",
-            .peugeot211: "标致 Pulsion 211（JPEG）", .peugeot211JPEG: "标致 Pulsion 211（H.264 800×416）",
+            .peugeot211: "标致 Pulsion 211（JPEG）", .peugeot211JPEG: "标致 Pulsion 211（H.264 800×480）",
             .kove450Rally: "凯越 450 Rally", .kove800X: "凯越 800X", .shouqu: "首驱4.3寸", .shouqu5: "首驱5寸 H.264", .shouqu5JPEG: "首驱5寸 JPEG", .shouqu62: "首驱6.2寸", .koveInstrument: "凯越仪表",
             .ns150la: "新大洲本田 NS150LA",
             .sundiroNS125LA: "本田 NS125LA 5 寸",
@@ -80,7 +80,7 @@ enum MotorcycleProfile: String, CaseIterable {
         if self == .kove800XHard { return 800 }
         if self == .shouqu5JPEG { return 480 }
         if let shouquVideoSize { return shouquVideoSize.height }
-        switch self { case .cfmoto500SR: return 386; case .kove800XEasyConn: return 832; case .kove800XTravel24: return 1024; case .vogeSR150C: return 800; case .kove450RR, .kove450RRManIsland2: return 352; case .kove650, .kove450R: return 640; case .sundiroNS125LA, .qjSaisai600RS, .kove450RRHighPerf: return 480; case .peugeot211, .peugeot211JPEG: return 424; case .zongshenRT150E: return 720; case .shouqu: return 416; case .kove625X, .koveInstrument: return 480; case .moriniXCape1200: return 464
+        switch self { case .cfmoto500SR: return 386; case .kove800XEasyConn: return 832; case .kove800XTravel24: return 1024; case .vogeSR150C: return 800; case .kove450RR, .kove450RRManIsland2: return 352; case .kove650, .kove450R: return 640; case .sundiroNS125LA, .qjSaisai600RS, .kove450RRHighPerf: return 480; case .peugeot211, .peugeot211JPEG: return 480; case .zongshenRT150E: return 720; case .shouqu: return 416; case .kove625X, .koveInstrument: return 480; case .moriniXCape1200: return 464
         case .kove450Rally: return 640; case .kove800X: return 1024; case .ns150la: return 768; case .ns150gx25: return 700; default: return 720 }
     }
     var shouquVideoSize: (width: Int, height: Int)? {
@@ -121,7 +121,7 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var instructions: String {
         if self == .peugeot211 || self == .peugeot211JPEG {
-            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。建议优先使用「JPEG」档（按仪表协商 800×424 无 ACK 阻塞发送）；如仍花屏再切「H.264 800×416」档。")
+            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。画面按 800×480 发送（仪表屏实测花屏后改用整屏尺寸，CarPlay 画面居中留黑边）；建议优先使用「JPEG」档，如仍花屏再切「H.264 800×480」档。")
         }
         if self == .wuyangNWG150 {
             return CWL("停车后打开仪表手机互联页面，让 iPhone 加入 NWG150- 开头的仪表 Wi-Fi，结束五羊本田 App 的投屏后，在这里启动 CarPlay。源画面为 1024×600，持续出画和延迟仍待实车复测。")
