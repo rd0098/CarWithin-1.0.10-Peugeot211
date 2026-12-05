@@ -439,6 +439,7 @@ final class MotorcycleOutput {
                     else { bitrate = profile.width * profile.height * 3 }
                     let profileLevel: CFString
                     if kove450RR != nil { profileLevel = kVTProfileLevel_H264_Main_3_0 }
+                    else if profile == .peugeot211JPEG { profileLevel = kVTProfileLevel_H264_High_AutoLevel }
                     else if profile.usesYunmoH264 { profileLevel = kVTProfileLevel_H264_Baseline_AutoLevel }
                     else { profileLevel = kVTProfileLevel_H264_Baseline_AutoLevel }
                     encoder = try H264Encoder(width: encodeWidth, height: encodeHeight,
