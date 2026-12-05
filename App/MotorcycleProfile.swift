@@ -27,13 +27,12 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var usesYunmoH264: Bool { self == .peugeot211JPEG }
     var usesYunmoAckGate: Bool { self != .peugeot211 }
-    var usesYunmoRawSize: Bool { false }
-    var yunmoEncodeSize: (width: Int, height: Int)? {
-        (self == .peugeot211 || self == .peugeot211JPEG) ? (800, 425) : nil
-    }
+    /// 官方原厂日志：仪表本次握手上报的原始尺寸直接作为编码尺寸（本次 800×420，之前 800×425），不写死。
+    var usesYunmoRawSize: Bool { self == .peugeot211 || self == .peugeot211JPEG }
+    var yunmoEncodeSize: (width: Int, height: Int)? { nil }
     /// 官方 YMOpenSDK 模式字节：5 = 简易导航（JPEG），6 = 全屏导航（H.264），7 = 镜像。
-    /// 标致 211 的 JPEG 档：模式 5 实车仍无画面（v4），改试模式 7（镜像投屏）。
-    var yunmoModeByte: UInt8 { self == .peugeot211 ? 7 : 6 }
+    /// 原厂配置 supportSimpleNavi=false、只认 H.264，JPEG 全屏本来就不支持；JPEG 档用 6（至少能握手），主攻 H.264。
+    var yunmoModeByte: UInt8 { 6 }
     var usesYunmoPort: Bool { transport == .yunmo }
     var defaultYunmoPort: UInt16 { 8200 }
     var title: String {
@@ -42,7 +41,7 @@ enum MotorcycleProfile: String, CaseIterable {
             .benelliTRK: "贝纳利 TRK 502/702/702X", .vogeDS800X: "无极 DS800X", .zontes368E: "升仕 368E",
             .zontes368G: "升仕 368G", .zontes703RR: "升仕 703RR", .qjSRT550: "钱江 SRT550",
             .kove625X: "凯越 625X", .moriniXCape1200: "摩托莫里尼 X-Cape 1200",
-            .peugeot211: "标致 Pulsion 211（JPEG）", .peugeot211JPEG: "标致 Pulsion 211（H.264 800×425）",
+            .peugeot211: "标致 Pulsion 211（JPEG）", .peugeot211JPEG: "标致 Pulsion 211（H.264）",
             .kove450Rally: "凯越 450 Rally", .kove800X: "凯越 800X", .shouqu: "首驱4.3寸", .shouqu5: "首驱5寸 H.264", .shouqu5JPEG: "首驱5寸 JPEG", .shouqu62: "首驱6.2寸", .koveInstrument: "凯越仪表",
             .ns150la: "新大洲本田 NS150LA",
             .sundiroNS125LA: "本田 NS125LA 5 寸",
@@ -95,6 +94,7 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var fps: Int {
         if transport == .shouqu { return shouquVideoSize == nil ? 5 : 20 }
+        if self == .peugeot211JPEG { return 8 }
         if usesYunmoH264 { return 25 }
         return transport == .yunmo || transport == .erya ? 10 : 30
     }
@@ -124,7 +124,7 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var instructions: String {
         if self == .peugeot211 || self == .peugeot211JPEG {
-            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。画面按仪表原始上报 800×425 发送；JPEG 档用镜像模式 7，H.264 档用全屏导航模式 6。")
+            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。原厂配置只认 H.264、不支持简易导航 JPEG，请用 H.264 档；画面按仪表本次上报尺寸自适应、High 档、8 FPS。")
         }
         if self == .wuyangNWG150 {
             return CWL("停车后打开仪表手机互联页面，让 iPhone 加入 NWG150- 开头的仪表 Wi-Fi，结束五羊本田 App 的投屏后，在这里启动 CarPlay。源画面为 1024×600，持续出画和延迟仍待实车复测。")
