@@ -16,16 +16,19 @@ final class YunmoConnection: @unchecked Sendable {
     private let allowUnconfirmedMode: Bool
     private let h264: Bool
     private let mirrorMode: Bool
+    /// 握手 A0 模式字节：默认 mirrorMode ? 7 : 6；标致 211 JPEG 档传 5（官方简易导航模式）。
+    private let modeByte: UInt8
     /// false：官方 YMWifiDataSender 的 JPEG 流控，只靠 TCP 写完成背压，不等仪表 ACK。
     private let ackGated: Bool
     private var rawSize: (Int, Int)?
     private let log: (String) -> Void
     init(kove625X: Bool = false, allowUnconfirmedMode: Bool? = nil, h264: Bool = false, mirrorMode: Bool = false,
-         ackGated: Bool = true, log: @escaping (String) -> Void) {
+         modeByte: UInt8? = nil, ackGated: Bool = true, log: @escaping (String) -> Void) {
         self.kove625X = kove625X
         self.allowUnconfirmedMode = allowUnconfirmedMode ?? kove625X
         self.h264 = h264
         self.mirrorMode = mirrorMode
+        self.modeByte = modeByte ?? (mirrorMode ? 7 : 6)
         self.ackGated = ackGated
         self.log = log
     }
@@ -37,7 +40,6 @@ final class YunmoConnection: @unchecked Sendable {
         if closed { condition.unlock(); sock.close(); throw TailingError.closed }
         socket = sock; condition.unlock()
         do {
-            let modeByte: UInt8 = mirrorMode ? 7 : 6
             log("Yunmo TCP connect \(local) → \(target):\(port)")
             try sock.connect(localIP: local, remoteIP: target, port: port)
             log(String(format: "Yunmo TCP connected; requesting canvas B0 and display A0/%02X", modeByte))
@@ -95,7 +97,7 @@ final class YunmoConnection: @unchecked Sendable {
                         confirmed = true
                     }
                 case 0xa0:
-                    if f.payload.first == 6 || f.payload.first == 7 { confirmed = true }
+                    if f.payload.first == 6 || f.payload.first == 7 || f.payload.first == modeByte { confirmed = true }
                     else if f.payload.first == 5 || f.payload.first == 2 || f.payload.first == 3 { error = TailingError.protocolFailure("仪表已退出画面投屏") }
                     else if let id = YunmoProtocol.ack(f.payload), Int64(id) <= sent, Int64(id) > acked {
                         if acked < 0 { log("Yunmo 收到首个 JPEG ACK，帧号 \(id)") }

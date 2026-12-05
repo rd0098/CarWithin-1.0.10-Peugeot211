@@ -104,6 +104,7 @@ final class MotorcycleOutput {
                 ? YunmoConnection(kove625X: profile == .kove625X,
                                   allowUnconfirmedMode: profile == .kove625X || profile == .peugeot211 || profile == .peugeot211JPEG,
                                   h264: profile.usesYunmoH264,
+                                  modeByte: profile.yunmoModeByte,
                                   ackGated: profile.usesYunmoAckGate,
                                   log: onLog)
                 : nil
