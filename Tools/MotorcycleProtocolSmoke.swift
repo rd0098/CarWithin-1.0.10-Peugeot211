@@ -48,10 +48,10 @@ final class ThinkerRideBLE {
         }
         let p211 = MotorcycleProfile.peugeot211
         let p211Jpeg = MotorcycleProfile.peugeot211JPEG
-        try expect(p211.transport == .yunmo && !p211.usesYunmoH264 && !p211.usesYunmoAckGate && !p211.usesYunmoRawSize && p211.usesYunmoPort && p211.defaultYunmoPort == 8200 && p211.defaultAddress == "192.168.4.1" && p211.fps == 10 && p211.height == 480 && p211.yunmoEncodeSize?.height == 480,
+        try expect(p211.transport == .yunmo && !p211.usesYunmoH264 && !p211.usesYunmoAckGate && !p211.usesYunmoRawSize && p211.usesYunmoPort && p211.defaultYunmoPort == 8200 && p211.defaultAddress == "192.168.4.1" && p211.fps == 10 && p211.height == 424 && p211.yunmoEncodeSize?.height == 424 && p211.yunmoModeByte == 5,
                    "Peugeot Pulsion 211 no-ACK JPEG profile")
-        try expect(p211Jpeg.transport == .yunmo && p211Jpeg.usesYunmoH264 && p211Jpeg.yunmoEncodeSize?.width == 800 && p211Jpeg.yunmoEncodeSize?.height == 480 && p211Jpeg.usesYunmoPort && p211Jpeg.fps == 25 && p211Jpeg.height == 480,
-                   "Peugeot Pulsion 211 800x480 H.264 profile")
+        try expect(p211Jpeg.transport == .yunmo && p211Jpeg.usesYunmoH264 && p211Jpeg.yunmoEncodeSize?.width == 800 && p211Jpeg.yunmoEncodeSize?.height == 424 && p211Jpeg.usesYunmoPort && p211Jpeg.fps == 25 && p211Jpeg.height == 424 && p211Jpeg.yunmoModeByte == 6,
+                   "Peugeot Pulsion 211 800x424 H.264 profile")
         let nwg = MotorcycleProfile.wuyangNWG150.pxcProfile
         try expect(nwg.width == 1024 && nwg.height == 600 && nwg.pxcVariant == .ns150la && nwg.discoversEasyConn,
                    "NWG150 uses its instrument canvas and the handshake tested on the vehicle")
