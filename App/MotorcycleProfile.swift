@@ -27,7 +27,7 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var usesYunmoH264: Bool { self == .peugeot211JPEG }
     var usesYunmoAckGate: Bool { self != .peugeot211 }
-    var usesYunmoRawSize: Bool { self == .peugeot211 }
+    var usesYunmoRawSize: Bool { false }
     var yunmoEncodeSize: (width: Int, height: Int)? {
         self == .peugeot211JPEG ? (800, 416) : nil
     }
@@ -121,7 +121,7 @@ enum MotorcycleProfile: String, CaseIterable {
     }
     var instructions: String {
         if self == .peugeot211 || self == .peugeot211JPEG {
-            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。建议优先使用「JPEG」档（按仪表原始 800×425 无 ACK 阻塞发送，无花屏风险）；如无画面再切「H.264 800×416」档。")
+            return CWL("请先退出官方「标致摩托」App，连接标致 Pulsion 211 仪表 Wi-Fi（如 BZ_866A）并打开仪表投屏导航页，再启动 CarPlay。兼容信道已自动锁定为 2.4 GHz（信道 6）。默认仪表 IP 192.168.4.1，TCP 端口 8200。建议优先使用「JPEG」档（按仪表协商 800×424 无 ACK 阻塞发送）；如仍花屏再切「H.264 800×416」档。")
         }
         if self == .wuyangNWG150 {
             return CWL("停车后打开仪表手机互联页面，让 iPhone 加入 NWG150- 开头的仪表 Wi-Fi，结束五羊本田 App 的投屏后，在这里启动 CarPlay。源画面为 1024×600，持续出画和延迟仍待实车复测。")

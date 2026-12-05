@@ -195,7 +195,7 @@ final class MotorcycleOutput {
                             }
                             guard let recovered else { throw TailingError.timeout("等待 H.264 编码画面") }
                             if let erya { try erya.sendH264(recovered.data) }
-                            else if let yunmo, profile.usesYunmoH264 { try yunmo.sendH264(recovered.data) }
+                            else if let yunmo, profile.usesYunmoH264 { try yunmo.sendH264(recovered.data, width: encodeWidth, height: encodeHeight) }
                             else { try thinker?.send(recovered.data) }
                             try shouqu?.sendVideo(recovered.data)
                             first = false
@@ -210,7 +210,7 @@ final class MotorcycleOutput {
                             guard sent else { continue }
                         }
                         if let erya { try erya.sendH264(result.data) }
-                        else if let yunmo, profile.usesYunmoH264 { try yunmo.sendH264(result.data) }
+                        else if let yunmo, profile.usesYunmoH264 { try yunmo.sendH264(result.data, width: encodeWidth, height: encodeHeight) }
                         else { try thinker?.send(result.data) }
                         try shouqu?.sendVideo(result.data)
                         first = false
@@ -438,7 +438,7 @@ final class MotorcycleOutput {
                     else { bitrate = profile.width * profile.height * 3 }
                     let profileLevel: CFString
                     if kove450RR != nil { profileLevel = kVTProfileLevel_H264_Main_3_0 }
-                    else if profile.usesYunmoH264 { profileLevel = kVTProfileLevel_H264_High_AutoLevel }
+                    else if profile.usesYunmoH264 { profileLevel = kVTProfileLevel_H264_Baseline_AutoLevel }
                     else { profileLevel = kVTProfileLevel_H264_Baseline_AutoLevel }
                     encoder = try H264Encoder(width: encodeWidth, height: encodeHeight,
                                               fps: profile == .kove650 ? 25 : profile.fps,
